@@ -53,7 +53,7 @@ const fetchWordsList = async () => {
 
         const text = await response.text();
   
-        const words = text.split('\n').filter(Boolean);
+        const words = text.split(/\r?\n/).filter(Boolean);
   
         return words;
     } catch (error) {
