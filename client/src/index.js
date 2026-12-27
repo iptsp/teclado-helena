@@ -58,6 +58,7 @@ const fetchWordsList = async () => {
         return words;
     } catch (error) {
         console.error("There was a problem fetching the words list: ", error);
+        return [];
     }
 }
 
@@ -90,6 +91,9 @@ const clearDiacriticsBuffer = () => {
 }
 
 const processKeyWordBuffer = (text) => {
+    // Shift types nothing, so the word being typed is still the same
+    if (text === "shift") return;
+
     const diacritics = ["tilde", "circumflex", "acute", "crasis"];
     const charRegex = /^[a-z]$/i;
 
