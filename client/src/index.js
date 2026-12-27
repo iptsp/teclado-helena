@@ -28,6 +28,7 @@ let isTouch = (('ontouchstart' in window) || (navigator.MaxTouchPoints > 0) || (
 
 let pointerDownEvent = hasPointerEvents ? 'pointerdown' : isTouch ? 'touchstart' : 'mousedown';
 let pointerUpEvent = hasPointerEvents ? 'pointerup' : isTouch ? 'touchend' : 'mouseup';
+let pointerCancelEvent = hasPointerEvents ? 'pointercancel' : 'touchcancel';
 let pointerMoveEvent = hasPointerEvents ? 'pointermove' : isTouch ? 'touchmove' : 'mousemove';
 
 let isMouseEnabled = false;
@@ -493,6 +494,17 @@ const bindKeys = () => {
     document.querySelectorAll('button.key')
         .forEach((element) => {
             let pressTimer;
+            let isLongPressSent = false;
+
+            const finishLongPress = () => {
+                if (!element.hasAttribute('data-long-press')) return;
+                clearTimeout(pressTimer);
+                setStyleLongPressed(element, false);
+                if (isLongPressSent) {
+                    isLongPressSent = false;
+                    getKeyAndSendRequest(element, true, Event.RELEASED);
+                }
+            };
 
             element.addEventListener(pointerDownEvent, async (event) => {
                 element.setPointerCapture(event.pointerId);
@@ -508,6 +520,7 @@ const bindKeys = () => {
                 }
                 if (element.hasAttribute('data-long-press')) {
                     pressTimer = setTimeout(async () => {
+                        isLongPressSent = true;
                         setStyleLongPressed(element, true);
                         getKeyAndSendRequest(element, true, Event.PRESSED);
                         playLongPressAudio(element);
@@ -522,6 +535,7 @@ const bindKeys = () => {
             element.addEventListener(pointerUpEvent, async (event) => {
                 setFullScreen();
                 setStylePressed(element, false);
+                finishLongPress();
                 if ((element.dataset['key'] != 'shift' &&
                     element.dataset['key'] != 'ctrl' &&
                     element.dataset['key'] != 'alt') ||
@@ -532,10 +546,15 @@ const bindKeys = () => {
                     getKeyAndSendRequest(element, false, Event.RELEASED);
                     deactivateStickyKeys(element);
                 }
+            });
 
-                if (element.getAttribute('data-long-press')) {
-                    setStyleLongPressed(element, false);
-                    clearTimeout(pressTimer);
+            element.addEventListener(pointerCancelEvent, async (event) => {
+                setStylePressed(element, false);
+                finishLongPress();
+                // An activated sticky key stays held until the next tap
+                if (!element.classList.contains('activated')) {
+                    getKeyAndSendRequest(element, false, Event.RELEASED);
+                    deactivateStickyKeys(element);
                 }
             });
         });
@@ -756,6 +775,9 @@ const bindMouse = () => {
                 }
             });
             el.addEventListener(pointerUpEvent, async (ev) => {
+                await mouseLeftRelease();
+            });
+            el.addEventListener(pointerCancelEvent, async (ev) => {
                 await mouseLeftRelease();
             });
         });
