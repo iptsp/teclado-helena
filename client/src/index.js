@@ -689,7 +689,7 @@ const bindMouse = () => {
                 lastPositionX = x;
                 lastPositionY = y;
 
-                if (xDirection != 0 && yDirection != 0) {
+                if (xDirection != 0 || yDirection != 0) {
                     await mouseMove(Math.round(xDirection), Math.round(yDirection));
                 }
             })
