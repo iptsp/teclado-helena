@@ -471,15 +471,16 @@ const getKeyAndSendRequest = async (element, isLongPress, eventType) => {
 const deactivateStickyKeys = async (el) => {
     if (el.dataset['key'] != 'shift' &&
         el.dataset['key'] != 'ctrl' &&
-        el.dataset['key'] != 'alt')
-    document.querySelectorAll('[data-key=shift], [data-key=ctrl], [data-key=alt]')
-        .forEach((element) => {
-            if (el != element && element.classList.contains('activated')) {
-                getKeyAndSendRequest(element, false, Event.RELEASED);
-                element.classList.remove('activated');
-            }
-        });
-    shiftingKeys(false);
+        el.dataset['key'] != 'alt') {
+        document.querySelectorAll('[data-key=shift], [data-key=ctrl], [data-key=alt]')
+            .forEach((element) => {
+                if (el != element && element.classList.contains('activated')) {
+                    getKeyAndSendRequest(element, false, Event.RELEASED);
+                    element.classList.remove('activated');
+                }
+            });
+        shiftingKeys(false);
+    }
 }
 
 const shiftingKeys = async (active) => {
