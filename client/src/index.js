@@ -16,6 +16,7 @@
 // along with Teclado Helena. If not, see <https://www.gnu.org/licenses/>6.
 
 import './styles/style.css';
+import { findWordsStartingWith } from './wordSearch.mjs';
 
 const currentUrl = new URL(window.location.href);
 const currentHost = currentUrl.hostname;
@@ -64,18 +65,6 @@ const fetchWordsList = async () => {
 fetchWordsList().then(words => {
     wordsList = words;
 });
-
-const findAllWordsStartingWith = (searchString) => {
-    const matchingWords = [];
-    
-    for (const word of wordsList) {
-        if (word.startsWith(searchString)) {
-            matchingWords.push(word);
-        }
-    }
-
-    return matchingWords;
-}
 
 const clearWordBuffer = () => {
     wordBuffer = '';
@@ -186,7 +175,6 @@ const processKeyWordBuffer = (text) => {
 }
 
 const updateWordSuggestions = () => {
-    const matchingWords = findAllWordsStartingWith(wordBuffer);
     let suggestionAButton = document.getElementById('word-suggestion-a');
     let suggestionBButton = document.getElementById('word-suggestion-b');
     let suggestionCButton = document.getElementById('word-suggestion-c');
@@ -199,7 +187,7 @@ const updateWordSuggestions = () => {
     suggestionCButton.disabled = true;
 
     if (wordBuffer.length > 0) {
-        const words = findAllWordsStartingWith(wordBuffer);
+        const words = findWordsStartingWith(wordsList, wordBuffer, 2);
         suggestionAButton.textContent = `"${wordBuffer}"`;
         suggestionAButton.disabled = false;
 
