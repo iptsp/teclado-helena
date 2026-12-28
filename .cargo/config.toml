@@ -1,0 +1,4 @@
+# Embute o runtime C no executável, para que ele abra em um Windows sem o
+# Visual C++ Redistributable (VCRUNTIME140.dll).
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]
