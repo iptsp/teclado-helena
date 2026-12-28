@@ -264,8 +264,8 @@ const connect = () => {
     });
     
     socket.addEventListener("error", (event) => {
+        // The close event always follows and schedules the reconnection
         console.error("WebSocket error observed:", event);
-        handleReconnect();
     });
 }
 
