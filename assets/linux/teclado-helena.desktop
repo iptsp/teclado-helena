@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Teclado Helena
+Comment=Use o celular ou tablet como teclado e mouse
+Exec=teclado-helena
+Icon=teclado-helena
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=teclado;mouse;acessibilidade;
+StartupWMClass=teclado-helena

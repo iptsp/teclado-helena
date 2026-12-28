@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+# Libera o teclado virtual já na sessão atual, sem exigir que o computador seja reiniciado.
+if [ "$1" = configure ] && [ -d /run/udev ]; then
+    modprobe uinput || true
+    udevadm control --reload || true
+    udevadm trigger --settle --sysname-match=uinput || true
+fi
