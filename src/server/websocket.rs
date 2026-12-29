@@ -6,22 +6,21 @@ use axum::{
     extract::{ws::WebSocket, WebSocketUpgrade},
     response::Response,
 };
-use enigo::{Enigo, Settings};
 
-use crate::actions::*;
+use crate::{actions::*, input::Input};
 
 pub async fn handler(ws: WebSocketUpgrade) -> Response {
     ws.on_upgrade(handle_socket)
 }
 
 pub async fn handle_socket(mut socket: WebSocket) {
-    let mut enigo = Enigo::new(&Settings::default()).unwrap();
+    let mut input = Input::new();
 
     while let Some(msg) = socket.recv().await {
         if let Ok(msg) = msg {
             let msgtext = msg.into_text().unwrap_or_default();
             if let Ok(action) = deserialize_action(&msgtext) {
-                process_action(action, &mut enigo);
+                process_action(action, &mut input);
             } else {
                 println!("Invalid action");
             }

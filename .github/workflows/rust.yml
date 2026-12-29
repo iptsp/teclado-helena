@@ -37,4 +37,26 @@ jobs:
       with:
         name: installer
         path: target/release/*.msi
-        
+
+  linux:
+
+    # Versão mais antiga disponível, para que o pacote funcione em mais distribuições.
+    runs-on: ubuntu-22.04
+
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - run: npm install
+      working-directory: ./client
+    - run: npm run build
+      working-directory: ./client
+    - run: rustup update stable && rustup default stable
+    - run: cargo test
+    - run: cargo install cargo-deb --locked
+    - run: cargo deb
+    - uses: actions/upload-artifact@v4
+      with:
+        name: linux-installer
+        path: target/debian/*.deb

@@ -2,6 +2,7 @@
 name = "teclado-helena"
 version = "1.0.1"
 edition = "2024"
+description = "Teclado virtual com foco em acessibilidade"
 build = "build.rs"
 
 [package.metadata.winresource]
@@ -11,6 +12,24 @@ OriginalFilename = "teclado-helena.exe"
 CompanyName = "Instituto de Pesquisas Tecnológicas"
 LegalCopyright = "Copyright © 2024-2026"
 
+[package.metadata.deb]
+name = "teclado-helena"
+maintainer = "Instituto de Pesquisas Tecnológicas"
+copyright = "2024-2026, Instituto de Pesquisas Tecnológicas"
+license-file = "LICENSE"
+section = "utils"
+extended-description = "Transforma o celular ou tablet em teclado e mouse para o computador."
+# As bibliotecas do ambiente gráfico são carregadas em tempo de execução.
+depends = "$auto, udev, kmod, libwayland-client0, libxkbcommon0, libxkbcommon-x11-0, libx11-6, libx11-xcb1, libxcursor1, libxi6"
+maintainer-scripts = "assets/linux/debian"
+assets = [
+    ["target/release/teclado-helena", "usr/bin/", "755"],
+    ["assets/linux/teclado-helena.desktop", "usr/share/applications/", "644"],
+    ["assets/linux/60-teclado-helena.rules", "usr/lib/udev/rules.d/", "644"],
+    ["assets/linux/modules-load.conf", "usr/lib/modules-load.d/teclado-helena.conf", "644"],
+    ["client/src/images/512x512.png", "usr/share/pixmaps/teclado-helena.png", "644"],
+]
+
 [dependencies]
 axum = { version = "0.8.9", features = ["ws"] }
 mime_guess = "2.0.4"
@@ -18,14 +37,23 @@ rust-embed = "8.2.0"
 tokio = { version = "1.35.1", features = ["macros", "net", "rt-multi-thread"] }
 qrcode-generator = { version = "6.1.0", default-features = false, features = ["qr"] }
 local-ip-address = "0.6.13"
-image = { version = "0.25.10", default-features = false, features = ["bmp"] }
-enigo = "0.6.1"
 serde = { version = "1.0.195", features = ["derive"] }
 serde_json = "1.0.111"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
-[dependencies.windows-sys]
+[target.'cfg(windows)'.dependencies]
+enigo = "0.6.1"
+image = { version = "0.25.10", default-features = false, features = ["bmp"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+evdev = "0.13"
+font8x8 = "0.3"
+softbuffer = "0.4"
+winit = "0.30"
+x11rb = { version = "0.13", features = ["xtest"] }
+
+[target.'cfg(windows)'.dependencies.windows-sys]
 version = "0.61.2"
 features = [
     "Win32_System_LibraryLoader",
@@ -39,3 +67,6 @@ features = [
 
 [build-dependencies]
 winresource = "0.1.31"
+
+[profile.release]
+strip = true

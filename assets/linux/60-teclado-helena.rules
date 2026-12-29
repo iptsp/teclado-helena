@@ -1,0 +1,2 @@
+# Permite que o usuário da sessão gráfica ativa crie o teclado e o mouse virtuais.
+KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess"
